@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>سبحة | تسبيح عالمي</title>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1980919420184918" crossorigin="anonymous"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:linear-gradient(180deg,#06281a,#0b3a24 55%,#06281a);color:#fff}
+
+.app{
+height:calc(100dvh - 23px - env(safe-area-inset-bottom));
+width:100%;
+display:grid;
+grid-template-columns:minmax(0,1fr);
+grid-template-rows:auto auto minmax(0,1fr) auto auto minmax(90px,auto);
+grid-template-areas:
+"top"
+"dhikr"
+"counter"
+"controls"
+"sync"
+"ad";
+gap:clamp(3px,1vh,9px);
+padding:clamp(5px,1.5vh,14px) clamp(8px,3vw,16px) 4px;
+max-width:480px;
+margin:0 auto;
+min-height:0;
+}
+
+.top{grid-area:top;text-align:center;min-width:0}
+.top small{color:#d4c98a;font-size:clamp(10px,1.7vh,13px)}
+.global{width:100%;max-width:100%;font-size:clamp(22px,5vh,38px);font-weight:900;line-height:1;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.today{margin-top:4px;font-size:clamp(10px,1.7vh,13px);color:#cfe8d8;line-height:1.5;overflow-wrap:anywhere}
+.today b{color:#ffd700;font-size:inherit;white-space:nowrap}
+
+.dhikrBox{grid-area:dhikr;text-align:center;margin-top:0;min-width:0}
+.dhikrBox .label{font-size:clamp(10px,1.7vh,13px);color:#b8d8c2}
+.dhikr{font-size:clamp(19px,4.5vh,34px);font-weight:800;margin:4px 0 2px;overflow-wrap:anywhere}
+.target{font-size:clamp(11px,1.8vh,14px);color:#ffd700}
+
+.counterBox{
+grid-area:counter;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+min-width:0;
+min-height:0;
+width:100%;
+}
+.myCount{font-size:14px;color:#b8d8c2}
+.myCount b{color:#fff;font-size:16px}
+
+.btn{
+width:min(228px,38vh,48vw);
+height:min(228px,38vh,48vw);
+border-radius:50%;
+border:6px solid #d4af37;
+background:radial-gradient(circle at 30% 30%,#1e6b44,#0f3d26);
+color:#fff;
+font-size:clamp(18px,4vh,26px);
+font-weight:900;
+box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 0 0 4px rgba(255,255,255,.08);
+cursor:pointer;
+user-select:none;
+touch-action:manipulation;
+flex-shrink:0;
+}
+.btn:active{transform:scale(.96)}
+.hint{margin-top:clamp(3px,1vh,10px);font-size:clamp(9px,1.6vh,12px);color:#a9cbb5;text-align:center}
+
+.controls{grid-area:controls;display:flex;gap:clamp(4px,1vw,8px);justify-content:center;margin-top:0;min-width:0}
+.controls button{flex:1;min-width:0;padding:clamp(6px,1.5vh,11px) 4px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:clamp(10px,1.8vh,14px);font-weight:700;font-family:inherit}
+.controls button:active{background:rgba(255,255,255,.16)}
+
+.sync{grid-area:sync;margin-top:0;text-align:center;font-size:clamp(9px,1.5vh,12px);color:#9fc6ab;min-height:14px;line-height:1.3}
+
+.ad{
+grid-area:ad;
+margin-top:0;
+min-height:90px;
+height:auto;
+width:100%;
+min-width:0;
+display:flex;
+align-items:center;
+justify-content:center;
+align-self:center;
+overflow:visible;
+font-size:12px;
+color:#b9c9bf;
+}
+.ad ins.adsbygoogle{
+display:block;
+width:100%;
+min-width:0;
+}
+
+.footer{position:fixed;bottom:0;left:0;right:0;text-align:center;font-size:11px;z-index:999;background:rgba(255,255,255,.85);padding:3px 2px;min-height:23px;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+.footer a{color:#0b6e4f}
+
+.history{display:none;margin-top:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px;max-height:180px;overflow-y:auto}
+.history.show{display:block}
+.historyTitle{font-size:14px;font-weight:800;margin-bottom:6px}
+.historyRow{display:flex;justify-content:space-between;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
+.historyRow:last-child{border-bottom:none}
+.historyNote{font-size:11px;color:#9fc6ab;margin-top:6px}
+
+@media(min-width:1000px){
+.history.show{
+position:fixed;
+top:50%;
+left:calc(50% + 250px);
+right:auto;
+transform:translateY(-50%);
+width:230px;
+max-height:70vh;
+margin:0;
+z-index:1000;
+}
+}
+
+@media(max-width:999px){
+.history.show{
+position:fixed;
+top:50%;
+right:10px;
+left:auto;
+transform:translateY(-50%);
+width:min(230px,calc(100vw - 20px));
+max-height:65vh;
+margin:0;
+z-index:1000;
+box-shadow:0 10px 35px rgba(0,0,0,.45);
+}
+}
+
+@media (orientation:landscape) and (min-width:700px){
+.app{
+max-width:none;
+height:calc(100dvh - 23px - env(safe-area-inset-bottom));
+grid-template-columns:minmax(0,1fr) minmax(220px,32%);
+grid-template-rows:auto auto minmax(0,1fr) auto auto;
+grid-template-areas:
+"top ad"
+"dhikr ad"
+"counter ad"
+"controls ad"
+"sync ad";
+gap:clamp(3px,1vh,8px);
+padding:5px clamp(10px,2vw,20px);
+}
+.top{align-self:center}
+.dhikrBox{align-self:center}
+.ad{
+height:auto;
+min-height:90px;
+max-height:100%;
+align-self:center;
+}
+.btn{
+width:min(180px,34vh,35vw);
+height:min(180px,34vh,35vw);
+}
+.global{font-size:clamp(20px,5vh,34px)}
+.dhikr{font-size:clamp(18px,4vh,29px)}
+.controls button{padding:6px 3px}
+.hint{margin-top:4px}
+}
+
+@media (max-height:430px) and (orientation:landscape){
+html,body{
+height:auto;
+min-height:100%;
+overflow-x:hidden;
+overflow-y:auto;
+}
+.app{
+height:auto;
+min-height:calc(100dvh - 23px - env(safe-area-inset-bottom));
+grid-template-rows:auto auto minmax(115px,auto) auto auto;
+gap:3px;
+padding-top:3px;
+padding-bottom:3px;
+}
+.top small{font-size:10px}
+.global{font-size:22px}
+.today{font-size:10px;margin-top:2px}
+.dhikrBox .label{font-size:10px}
+.dhikr{font-size:19px;margin:2px 0}
+.target{font-size:11px}
+.btn{
+width:min(115px,30vh,30vw);
+height:min(115px,30vh,30vw);
+font-size:18px;
+border-width:4px;
+}
+.hint{font-size:9px;margin-top:2px}
+.controls button{font-size:10px;padding:4px 2px}
+.sync{font-size:9px;min-height:11px}
+}
+
+@media (max-height:650px) and (orientation:portrait){
+.app{gap:3px;padding-top:5px;padding-bottom:3px}
+.btn{
+width:min(155px,29vh,43vw);
+height:min(155px,29vh,43vw);
+}
+.dhikr{font-size:clamp(19px,4vh,28px)}
+.global{font-size:clamp(22px,4.5vh,32px)}
+.controls button{padding:6px 3px}
+.hint{margin-top:4px}
+}
+
+.shareBtn{
+position:fixed;
+top:12px;
+right:12px;
+left:auto;
+z-index:2000;
+width:42px;
+height:42px;
+padding:0;
+border:1px solid rgba(212,175,55,.6);
+border-radius:50%;
+background:#0b3a24;
+color:#f5d77c;
+font-family:inherit;
+font-size:20px;
+font-weight:800;
+cursor:pointer;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.shareOverlay{
+position:fixed;
+inset:0;
+z-index:5000;
+background:rgba(0,0,0,.72);
+display:flex;
+align-items:center;
+justify-content:center;
+padding:15px;
+}
+.shareOverlay[hidden]{display:none}
+
+.shareDialog{
+width:100%;
+max-width:350px;
+padding:18px;
+border:1px solid rgba(212,175,55,.55);
+border-radius:16px;
+background:linear-gradient(180deg,#10452c,#06281a);
+box-shadow:0 15px 45px rgba(0,0,0,.5);
+}
+
+.shareHeader{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:12px;
+}
+
+.shareHeader h3{
+font-size:18px;
+color:#f5d77c;
+}
+
+.closeShare{
+width:30px;
+height:30px;
+border:0;
+border-radius:50%;
+background:rgba(255,255,255,.12);
+color:white;
+font-size:21px;
+cursor:pointer;
+}
+
+.shareDescription{
+font-size:12px;
+color:#cfe8d8;
+margin-bottom:14px;
+line-height:1.7;
+}
+
+.shareOptions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:8px;
+}
+
+.shareOption{
+padding:11px 5px;
+border:1px solid rgba(255,255,255,.17);
+border-radius:10px;
+background:rgba(255,255,255,.08);
+color:white;
+font-family:inherit;
+font-size:13px;
+font-weight:700;
+cursor:pointer;
+}
+
+.shareOption:active{
+background:rgba(255,255,255,.2);
+}
+
+.shareOption.primary{
+grid-column:1/-1;
+background:#987b2c;
+border-color:#d4af37;
+}
+
+.shareStatus{
+min-height:18px;
+margin-top:12px;
+font-size:12px;
+color:#f5d77c;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<button class="shareBtn" id="shareBtn" aria-label="مشاركة الموقع" title="مشاركة الموقع">↗</button>
+
+<div class="app">
+  <div class="top">
+    <small>العداد العالمي لكل المسلمين</small>
+    <div class="global" id="globalTotal">0</div>
+    <div class="today">تسبيح اليوم: <b id="todayTotal">0</b> • تسبيحك أنت: <b id="myTotal">0</b></div>
+  </div>
+
+  <div class="dhikrBox">
+    <div class="label">الذكر الحالي</div>
+    <div class="dhikr" id="dhikrText">سُبحان الله</div>
+    <div class="target"><span id="curCount">0</span> / <span id="targetCount">33</span></div>
+  </div>
+
+  <div class="counterBox">
+    <button class="btn" id="tasbeehBtn">سَبِّح</button>
+    <div class="hint">اضغط على الدائرة للتسبيح • عدّادك محفوظ في جهازك</div>
+  </div>
+
+  <div class="controls">
+    <button id="nextBtn">الذكر التالي ›</button>
+    <button id="resetBtn">تصفير الذكر</button>
+    <button id="historyBtn">سجلي</button>
+  </div>
+
+  <div class="history" id="historyPanel">
+    <div class="historyTitle">سجلي المحلي - مساهماتي فقط</div>
+    <div id="historyList"></div>
+    <div class="historyNote">هذا السجل محفوظ في جهازك فقط، ولا يراه أحد غيرك.</div>
+  </div>
+
+  <div class="sync" id="syncMsg">جارٍ تحميل العداد العالمي...</div>
+
+  <div class="ad">
+    <!-- tasbeeh-bottom -->
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-1980919420184918"
+         data-ad-slot="9432638357"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+</div>
+
+<div class="footer">
+<a href="fadl-tasbeeh.html">فضل التسبيح</a> |
+<a href="adhkar.html">الأذكار</a> |
+<a href="how-to-use.html">كيفية الاستخدام</a> |
+<a href="privacy.html">Privacy</a> |
+<a href="contact.html">Contact</a>
+</div>
+
+<div class="shareOverlay" id="shareOverlay" hidden>
+  <div class="shareDialog" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="shareHeader">
+      <h3 id="shareTitle">مشاركة سبحة</h3>
+      <button class="closeShare" id="closeShare" aria-label="إغلاق">×</button>
+    </div>
+    <div class="shareDescription">اختر الطريقة التي تريد مشاركة الموقع بها.</div>
+    <div class="shareOptions">
+      <button class="shareOption primary" id="nativeShare">↗ مشاركة عبر التطبيقات</button>
+      <button class="shareOption" id="whatsappShare">واتساب</button>
+      <button class="shareOption" id="facebookShare">فيسبوك</button>
+      <button class="shareOption" id="telegramShare">تيليجرام</button>
+      <button class="shareOption" id="emailShare">البريد الإلكتروني</button>
+      <button class="shareOption" id="copyShare">نسخ رابط الموقع</button>
+    </div>
+    <div class="shareStatus" id="shareStatus" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+const DB = "https://tasbeeh-global-default-rtdb.firebaseio.com";
+
+const ADHKAR = [
+  {t:"سُبحان الله", target:33},
+  {t:"الحمد لله", target:33},
+  {t:"الله أكبر", target:33},
+  {t:"لا إله إلا الله", target:100},
+  {t:"أستغفر الله", target:100},
+  {t:"لا حول ولا قوة إلا بالله", target:100},
+  {t:"سُبحان الله وبحمده", target:100},
+  {t:"اللهم صلِّ على محمد", target:100}
+];
+
+function get(k,d){
+  try{
+    let v=localStorage.getItem(k);
+    return v===null?d:JSON.parse(v);
+  }catch(e){
+    return d;
+  }
+}
+
+function set(k,v){
+  try{
+    localStorage.setItem(k,JSON.stringify(v));
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function validNonNegativeNumber(value){
+  return typeof value==='number' &&
+         Number.isFinite(value) &&
+         value>=0;
+}
+
+/* التاريخ الموحد بتوقيت UTC */
+
+function todayStr(){
+  return new Date().toISOString().slice(0,10);
+}
+
+/* البيانات المحلية */
+
+let myTotal = get('tasbeeh_my_total',0);
+let dhikrIdx = get('tasbeeh_idx',0);
+let curCount = get('tasbeeh_cur',0);
+let lastDate = get('tasbeeh_date',todayStr());
+
+if(!Number.isInteger(dhikrIdx) || dhikrIdx<0 || dhikrIdx>7){
+  dhikrIdx=0;
+  set('tasbeeh_idx',0);
+}
+
+if(!validNonNegativeNumber(curCount)){
+  curCount=0;
+  set('tasbeeh_cur',0);
+}
+
+if(!validNonNegativeNumber(myTotal)){
+  myTotal=0;
+  set('tasbeeh_my_total',0);
+}
+
+let globalTotal = 0;
+let todayTotal = 0;
+
+let history = get('tasbeeh_history',{});
+
+if(!history || typeof history!=='object' || Array.isArray(history)){
+  history={};
+}
+
+Object.keys(history).forEach(key=>{
+
+  if(/^\d{4}-\d{2}-\d{2}$/.test(key)){
+    return;
+  }
+
+  let oldDate=new Date(key);
+
+  if(!isNaN(oldDate.getTime())){
+
+    let newKey=oldDate.toISOString().slice(0,10);
+
+    let oldValue=Number(history[key])||0;
+    let existingValue=Number(history[newKey])||0;
+
+    history[newKey]=existingValue+oldValue;
+
+  }
+
+  delete history[key];
+
+});
+
+set('tasbeeh_history',history);
+
+let deviceId = get('tasbeeh_device_id','');
+
+if(!deviceId){
+  deviceId = 'd-'+Date.now()+'-'+Math.floor(Math.random()*1e9);
+  set('tasbeeh_device_id',deviceId);
+}
+
+/* pending المحلي */
+
+let oldPending = get('tasbeeh_pending',0);
+
+if(!validNonNegativeNumber(oldPending)){
+  oldPending=0;
+  set('tasbeeh_pending',0);
+}
+
+/* حالة الحصاد */
+
+let harvestState = get('tasbeeh_harvest_state',null);
+
+if(!harvestState || typeof harvestState !== 'object' || Array.isArray(harvestState)){
+  harvestState = {
+    pending:oldPending,
+    seq:0,
+    ackedSeq:0,
+    inflight:null
+  };
+  set('tasbeeh_harvest_state',harvestState);
+}
+
+if(!validNonNegativeNumber(harvestState.pending)){
+  harvestState.pending=0;
+  set('tasbeeh_harvest_state',harvestState);
+}
+
+let pending = validNonNegativeNumber(harvestState.pending)
+  ? harvestState.pending
+  : 0;
+
+let harvestSeq = Math.max(0,Number(harvestState.seq)||0);
+
+let lastHarvestDate = get('tasbeeh_last_harvest_date','');
+
+/* تاريخ آخر اتصال ناجح */
+
+let lastSyncDate = get('tasbeeh_last_sync_date','');
+
+let globalCached = get('tasbeeh_global_cached',0);
+let todayGlobalCached = get('tasbeeh_today_cached',0);
+
+if(validNonNegativeNumber(globalCached)){
+  globalTotal=globalCached;
+}
+
+if(validNonNegativeNumber(todayGlobalCached)){
+  todayTotal=todayGlobalCached;
+}
+
+/* توقيت الحصاد */
+
+let harvestMinute = get('tasbeeh_harvest_minute',-1);
+
+if(harvestMinute<0){
+  let h=0;
+
+  for(let i=0;i<deviceId.length;i++){
+    h=(h*31+deviceId.charCodeAt(i))%1440;
+  }
+
+  harvestMinute=h;
+  set('tasbeeh_harvest_minute',h);
+}
+
+/* توحيد تاريخ الحصاد القديم */
+
+if(lastHarvestDate && !/^\d{4}-\d{2}-\d{2}$/.test(lastHarvestDate)){
+
+  let oldDate=new Date(lastHarvestDate);
+
+  if(!isNaN(oldDate.getTime()) && oldDate.toISOString().slice(0,10)===todayStr()){
+
+    lastHarvestDate=todayStr();
+    set('tasbeeh_last_harvest_date',lastHarvestDate);
+
+  }
+
+}
+
+const $ = id=>document.getElementById(id);
+
+/* حفظ حالة الحصاد */
+
+function saveHarvestState(){
+
+  harvestState.pending=Math.max(0,Number(pending)||0);
+  harvestState.seq=harvestSeq;
+
+  let ok=set('tasbeeh_harvest_state',harvestState);
+
+  set('tasbeeh_pending',pending);
+
+  return ok;
+}
+
+/* قراءة أحدث حالة محلية */
+
+function readHarvestState(){
+
+  let s=get('tasbeeh_harvest_state',null);
+
+  if(s && typeof s==='object' && !Array.isArray(s)){
+
+    harvestState=s;
+
+    pending=validNonNegativeNumber(s.pending)
+      ? s.pending
+      : 0;
+
+    harvestSeq=Math.max(0,Number(s.seq)||0);
+
+  }
+
+  return harvestState;
+}
+
+function fitGlobalNumber(){
+
+  const el=$('globalTotal');
+  if(!el)return;
+
+  let size=38;
+  el.style.fontSize=size+'px';
+
+  const availableWidth=el.clientWidth;
+
+  while(el.scrollWidth>availableWidth && size>12){
+    size--;
+    el.style.fontSize=size+'px';
+  }
+}
+
+function render(){
+
+  let a=ADHKAR[dhikrIdx];
+
+  $('dhikrText').textContent=a.t;
+  $('targetCount').textContent=a.target;
+  $('curCount').textContent=curCount;
+
+  $('myTotal').textContent=myTotal.toLocaleString('ar-EG');
+  $('globalTotal').textContent=globalTotal.toLocaleString('ar-EG');
+  $('todayTotal').textContent=todayTotal.toLocaleString('ar-EG');
+
+  fitGlobalNumber();
+}
+
+function renderHistory(){
+
+  let keys=Object.keys(history).sort().reverse().slice(0,30);
+  let today=todayStr();
+  let todayMy=history[today]||0;
+  let html='';
+
+  html+='<div class="historyRow"><span>اليوم</span><b>'+todayMy.toLocaleString('ar-EG')+'</b></div>';
+
+  keys.forEach(k=>{
+
+    if(k===today)return;
+
+    let d=new Date(k+'T00:00:00Z');
+
+    let label=d.toLocaleDateString('ar-EG',{
+      weekday:'long',
+      day:'numeric',
+      month:'long',
+      timeZone:'UTC'
+    });
+
+    html+='<div class="historyRow"><span>'+label+'</span><b>'+history[k].toLocaleString('ar-EG')+'</b></div>';
+
+  });
+
+  if(keys.length===0 && todayMy===0){
+    html+='<div class="historyRow"><span>لسه مفيش أيام سابقة</span><span></span></div>';
+  }
+
+  if($('historyList')){
+    $('historyList').innerHTML=html;
+  }
+}
+
+/*
+  GET واحد فقط لقراءة العداد و ETag
+*/
+
+async function readGlobalWithETag(){
+
+  let response=await fetch(DB+'/global.json',{
+    method:'GET',
+    headers:{
+      'X-Firebase-ETag':'true',
+      'Cache-Control':'no-cache'
+    },
+    cache:'no-store'
+  });
+
+  if(!response.ok){
+    throw new Error('global_read_failed');
+  }
+
+  let etag=response.headers.get('ETag');
+
+  let data=await response.json();
+
+  if(!data || typeof data!=='object'){
+    data={};
+  }
+
+  return {
+    data:data,
+    etag:etag
+  };
+
+}
+
+/*
+  إنشاء دفعة واحدة فقط.
+  استخدام inflight الموجود إن وجد.
+  الحصاد يأخذ كامل pending دون حد أقصى.
+*/
+
+function createBatch(){
+
+  readHarvestState();
+
+  if(harvestState.inflight){
+
+    let existing=harvestState.inflight;
+
+    if(
+      !Number.isFinite(Number(existing.count)) ||
+      Number(existing.count)<=0
+    ){
+      throw new Error('invalid_inflight');
+    }
+
+    return existing;
+
+  }
+
+  if(pending<=0){
+    return null;
+  }
+
+  let count=pending;
+
+  harvestSeq++;
+
+  let batch={
+    seq:harvestSeq,
+    count:count,
+    day:todayStr()
+  };
+
+  harvestState={
+    ...harvestState,
+    pending:pending,
+    seq:harvestSeq,
+    inflight:batch
+  };
+
+  if(!set('tasbeeh_harvest_state',harvestState)){
+    throw new Error('cannot_save_batch');
+  }
+
+  return batch;
+
+}
+
+/*
+  PATCH واحد فقط بعد GET.
+  الكتابة على global فقط.
+*/
+
+async function applyBatch(batch,result){
+
+  let current=result.data;
+  let etag=result.etag;
+
+  let oldTotal=Number(current.total)||0;
+  let oldToday=Number(current.today)||0;
+
+  if(!Number.isFinite(oldTotal) || oldTotal<0){
+    throw new Error('invalid_total');
+  }
+
+  let count=Math.max(1,Math.floor(batch.count));
+
+  let storedDay=current.day || batch.day;
+  let newDay=storedDay;
+  let newToday=oldToday;
+
+  if(!current.day){
+
+    newDay=batch.day;
+    newToday=count;
+
+  }else if(storedDay===batch.day){
+
+    newToday=oldToday+count;
+
+  }else if(storedDay<batch.day){
+
+    newDay=batch.day;
+    newToday=count;
+
+  }else{
+
+    newDay=storedDay;
+    newToday=oldToday;
+
+  }
+
+  let newData={
+    total:oldTotal+count,
+    today:newToday,
+    day:newDay
+  };
+
+  let headers={
+    'Content-Type':'application/json'
+  };
+
+  if(etag){
+    headers['if-match']=etag;
+  }
+
+  let response;
+
+  try{
+
+    response=await fetch(DB+'/global.json',{
+      method:'PATCH',
+      headers:headers,
+      body:JSON.stringify(newData)
+    });
+
+  }catch(e){
+
+    throw new Error('ambiguous_write');
+
+  }
+
+  if(response.status===412){
+    throw new Error('etag_conflict');
+  }
+
+  if(!response.ok){
+    throw new Error('global_write_failed');
+  }
+
+  return newData;
+
+}
+
+/*
+  تأكيد الدفعة محليًا
+*/
+
+function acknowledgeBatch(batch){
+
+  let state=get('tasbeeh_harvest_state',null);
+
+  if(!state || typeof state!=='object'){
+    throw new Error('local_state_missing');
+  }
+
+  let currentInflight=state.inflight;
+
+  if(currentInflight && Number(currentInflight.seq)===batch.seq){
+
+    let newPending=Math.max(
+      0,
+      (Number(state.pending)||0)-batch.count
+    );
+
+    state={
+      ...state,
+      pending:newPending,
+      seq:Math.max(Number(state.seq)||0,batch.seq),
+      ackedSeq:Math.max(Number(state.ackedSeq)||0,batch.seq),
+      inflight:null
+    };
+
+    if(!set('tasbeeh_harvest_state',state)){
+      throw new Error('local_save_failed');
+    }
+
+    harvestState=state;
+    pending=newPending;
+    harvestSeq=state.seq;
+
+    if(!set('tasbeeh_pending',pending)){
+      throw new Error('local_pending_save_failed');
+    }
+
+    return true;
+
+  }
+
+  if(Number(state.ackedSeq)>=batch.seq){
+
+    harvestState=state;
+    pending=Math.max(0,Number(state.pending)||0);
+    harvestSeq=Math.max(0,Number(state.seq)||0);
+
+    return true;
+
+  }
+
+  return false;
+
+}
+
+/*
+  حفظ نتيجة المزامنة محليًا.
+*/
+
+function saveSyncResult(data){
+
+  let newGlobal=Number(data.total)||0;
+  let newToday=Number(data.today)||0;
+
+  if(!validNonNegativeNumber(newGlobal)){
+    throw new Error('invalid_global_cache');
+  }
+
+  if(!validNonNegativeNumber(newToday)){
+    throw new Error('invalid_today_cache');
+  }
+
+  if(!set('tasbeeh_global_cached',newGlobal)){
+    throw new Error('global_cache_save_failed');
+  }
+
+  if(!set('tasbeeh_today_cached',newToday)){
+    throw new Error('today_cache_save_failed');
+  }
+
+  globalTotal=newGlobal;
+  todayTotal=newToday;
+
+  render();
+
+}
+
+/*
+  تسجيل نجاح الاتصال مرة واحدة في اليوم.
+*/
+
+function markSyncSuccessful(){
+
+  let today=todayStr();
+
+  if(!set('tasbeeh_last_sync_date',today)){
+    throw new Error('sync_date_save_failed');
+  }
+
+  lastSyncDate=today;
+
+}
+
+/*
+  جلسة المزامنة اليومية.
+  GET واحد.
+  PATCH واحد كحد أقصى.
+*/
+
+let harvestRunning=false;
+
+async function runDailySync(){
+
+  if(harvestRunning)return;
+
+  harvestRunning=true;
+
+  try{
+
+    let today=todayStr();
+
+    /*
+      إعادة التحقق بعد الحصول على القفل.
+      يمنع تبويبًا ثانيًا من الاتصال في اليوم نفسه.
+    */
+
+    lastSyncDate=get('tasbeeh_last_sync_date','');
+
+    if(lastSyncDate===today){
+
+      $('syncMsg').textContent='عدادك محفوظ في جهازك';
+      return;
+
+    }
+
+    readHarvestState();
+
+    $('syncMsg').textContent='جارٍ تحديث العداد العالمي...';
+
+    /*
+      GET واحد فقط.
+    */
+
+    let result=await readGlobalWithETag();
+
+    /*
+      إذا لم توجد مساهمات معلقة:
+      نكتفي بتحديث العداد من GET.
+    */
+
+    if(pending<=0 && !harvestState.inflight){
+
+      let data=result.data;
+
+      let newGlobal=Number(data.total)||0;
+
+      let newToday=0;
+
+      if(!data.day || data.day===today){
+        newToday=Number(data.today)||0;
+      }
+
+      saveSyncResult({
+        total:newGlobal,
+        today:newToday
+      });
+
+      markSyncSuccessful();
+
+      $('syncMsg').textContent='تم تحديث العداد العالمي';
+
+      return;
+
+    }
+
+    /*
+      إنشاء أو استعادة الدفعة الموجودة.
+    */
+
+    let batch=createBatch();
+
+    if(!batch){
+      throw new Error('batch_missing');
+    }
+
+    /*
+      PATCH واحد فقط.
+      لا يوجد حد أقصى لحجم الدفعة.
+    */
+
+    let newData=await applyBatch(batch,result);
+
+    /*
+      تأكيد الدفعة محليًا بعد نجاح الكتابة.
+    */
+
+    let acknowledged=acknowledgeBatch(batch);
+
+    if(!acknowledged){
+      throw new Error('batch_acknowledgement_failed');
+    }
+
+    /*
+      تحديث العداد المحلي دون GET إضافي.
+    */
+
+    saveSyncResult(newData);
+
+    /*
+      تسجيل تاريخ الاتصال بعد نجاح المزامنة.
+    */
+
+    markSyncSuccessful();
+
+    if(pending>0){
+
+      $('syncMsg').textContent='تمت المزامنة • توجد مساهمات محفوظة لليوم التالي';
+
+    }else{
+
+      $('syncMsg').textContent='تمت المزامنة بنجاح • جزاك الله خيراً';
+
+    }
+
+    render();
+
+  }catch(e){
+
+    /*
+      لا يتم تسجيل تاريخ المزامنة عند الفشل.
+      ستتم إعادة المحاولة عند فتح الموقع مرة أخرى.
+    */
+
+    $('syncMsg').textContent='تعذر الاتصال • تسبيحك محفوظ على جهازك';
+
+  }finally{
+
+    harvestRunning=false;
+
+  }
+
+}
+
+/*
+  منع تبويبات متعددة من تنفيذ جلسة المزامنة.
+*/
+
+async function startDailySync(){
+
+  let today=todayStr();
+
+  lastSyncDate=get('tasbeeh_last_sync_date','');
+
+  /*
+    إذا تمت المزامنة اليوم فلا يوجد أي اتصال.
+  */
+
+  if(lastSyncDate===today){
+
+    $('syncMsg').textContent='عدادك محفوظ في جهازك';
+    return;
+
+  }
+
+  if(navigator.locks && typeof navigator.locks.request==='function'){
+
+    return navigator.locks.request('tasbeeh-harvest',async()=>{
+
+      /*
+        إعادة فحص التاريخ بعد الحصول على القفل.
+      */
+
+      let latestDate=get('tasbeeh_last_sync_date','');
+
+      if(latestDate===today){
+
+        lastSyncDate=latestDate;
+        $('syncMsg').textContent='عدادك محفوظ في جهازك';
+        return;
+
+      }
+
+      return runDailySync();
+
+    });
+
+  }
+
+  /*
+    الرجوع للطريقة القديمة إذا لم يدعم المتصفح Locks.
+  */
+
+  if(harvestRunning)return;
+
+  return runDailySync();
+
+}
+
+/*
+  تحميل الموقع.
+  لا يوجد refreshGlobal.
+  لا يوجد GET إضافي.
+*/
+
+function loadGlobal(){
+
+  globalTotal=validNonNegativeNumber(globalCached)
+    ? globalCached
+    : 0;
+
+  todayTotal=validNonNegativeNumber(todayGlobalCached)
+    ? todayGlobalCached
+    : 0;
+
+  render();
+
+  let today=todayStr();
+
+  lastSyncDate=get('tasbeeh_last_sync_date','');
+
+  if(lastSyncDate===today){
+
+    $('syncMsg').textContent='عدادك محفوظ في جهازك';
+
+    return;
+
+  }
+
+  $('syncMsg').textContent='جارٍ تحديث العداد العالمي...';
+
+  startDailySync();
+
+}
+
+/*
+  تسجيل التسبيحة.
+  كل شيء محلي فقط.
+  لا يوجد أي اتصال بـ Firebase عند الضغط.
+*/
+
+$('tasbeehBtn').addEventListener('click',()=>{
+
+  curCount++;
+  myTotal++;
+
+  readHarvestState();
+
+  pending++;
+
+  if(!history[todayStr()]){
+    history[todayStr()]=0;
+  }
+
+  history[todayStr()]++;
+
+  set('tasbeeh_history',history);
+
+  let a=ADHKAR[dhikrIdx];
+
+  if(curCount>=a.target){
+
+    curCount=0;
+
+    if(navigator.vibrate){
+      navigator.vibrate([60,40,60]);
+    }
+
+    $('syncMsg').textContent='أتممت '+a.target+' • تقبّل الله';
+
+  }else{
+
+    if(navigator.vibrate){
+      navigator.vibrate(12);
+    }
+
+  }
+
+  set('tasbeeh_my_total',myTotal);
+  set('tasbeeh_cur',curCount);
+  set('tasbeeh_idx',dhikrIdx);
+
+  let saved=saveHarvestState();
+
+  if(!saved){
+    $('syncMsg').textContent='التخزين ممتلئ، تسبيحك محفوظ مؤقتاً';
+  }
+
+  render();
+  renderHistory();
+
+});
+
+/*
+  الذكر التالي
+*/
+
+$('nextBtn').addEventListener('click',()=>{
+
+  dhikrIdx=(dhikrIdx+1)%ADHKAR.length;
+  curCount=0;
+
+  set('tasbeeh_idx',dhikrIdx);
+  set('tasbeeh_cur',curCount);
+
+  render();
+
+});
+
+/*
+  تصفير الذكر الحالي فقط
+*/
+
+$('resetBtn').addEventListener('click',()=>{
+
+  curCount=0;
+
+  set('tasbeeh_cur',curCount);
+
+  render();
+
+});
+
+/*
+  السجل
+*/
+
+$('historyBtn').addEventListener('click',()=>{
+
+  $('historyPanel').classList.toggle('show');
+
+  renderHistory();
+
+});
+
+/*
+  المشاركة
+*/
+
+const shareOverlay=$('shareOverlay');
+const shareStatus=$('shareStatus');
+
+function currentShareData(){
+
+  return{
+    url:window.location.href,
+    title:document.title,
+    text:'شارك في التسبيح العالمي عبر موقع سبحة'
+  };
+
+}
+
+$('shareBtn').addEventListener('click',()=>{
+
+  shareStatus.textContent='';
+  shareOverlay.hidden=false;
+
+});
+
+function closeShare(){
+
+  shareOverlay.hidden=true;
+
+}
+
+$('closeShare').addEventListener('click',closeShare);
+
+shareOverlay.addEventListener('click',e=>{
+
+  if(e.target===shareOverlay){
+    closeShare();
+  }
+
+});
+
+document.addEventListener('keydown',e=>{
+
+  if(e.key==='Escape'&&!shareOverlay.hidden){
+    closeShare();
+  }
+
+});
+
+function openShareWindow(url){
+
+  window.open(url,'_blank','noopener,noreferrer');
+
+}
+
+$('nativeShare').addEventListener('click',async()=>{
+
+  const data=currentShareData();
+
+  if(!navigator.share){
+
+    shareStatus.textContent='المشاركة المباشرة غير مدعومة في هذا المتصفح. اختر إحدى وسائل المشاركة الأخرى.';
+
+    return;
+
+  }
+
+  try{
+
+    await navigator.share({
+      title:data.title,
+      text:data.text,
+      url:data.url
+    });
+
+    shareStatus.textContent='تم فتح خيارات المشاركة.';
+
+  }catch(e){
+
+    if(e.name!=='AbortError'){
+      shareStatus.textContent='تعذرت المشاركة.';
+    }
+
+  }
+
+});
+
+$('whatsappShare').addEventListener('click',()=>{
+
+  const data=currentShareData();
+
+  const text=data.text+'\n'+data.url;
+
+  openShareWindow('https://wa.me/?text='+encodeURIComponent(text));
+
+});
+
+$('facebookShare').addEventListener('click',()=>{
+
+  const data=currentShareData();
+
+  openShareWindow('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(data.url));
+
+});
+
+$('telegramShare').addEventListener('click',()=>{
+
+  const data=currentShareData();
+
+  openShareWindow(
+    'https://t.me/share/url?url='+encodeURIComponent(data.url)+
+    '&text='+encodeURIComponent(data.text)
+  );
+
+});
+
+$('emailShare').addEventListener('click',()=>{
+
+  const data=currentShareData();
+
+  window.location.href=
+    'mailto:?subject='+encodeURIComponent(data.title)+
+    '&body='+encodeURIComponent(data.text+'\n'+data.url);
+
+});
+
+$('copyShare').addEventListener('click',async()=>{
+
+  const url=currentShareData().url;
+
+  try{
+
+    if(navigator.clipboard&&window.isSecureContext){
+
+      await navigator.clipboard.writeText(url);
+
+    }else{
+
+      const temp=document.createElement('textarea');
+
+      temp.value=url;
+      temp.style.position='fixed';
+      temp.style.opacity='0';
+
+      document.body.appendChild(temp);
+
+      temp.select();
+
+      const copied=document.execCommand('copy');
+
+      temp.remove();
+
+      if(!copied){
+        throw new Error('copy failed');
+      }
+
+    }
+
+    shareStatus.textContent='تم نسخ رابط الموقع بنجاح.';
+
+  }catch(e){
+
+    shareStatus.textContent='تعذر النسخ تلقائياً. انسخ الرابط من شريط العنوان.';
+
+  }
+
+});
+
+/*
+  لا توجد أي مزامنة عند العودة إلى الصفحة.
+  لا يوجد fetch في visibilitychange.
+*/
+
+/*
+  التشغيل الأول
+*/
+
+render();
+renderHistory();
+loadGlobal();
+
+</script>
+</body>
+</html>
