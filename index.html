@@ -33,9 +33,36 @@ min-height:0;
 
 .top{grid-area:top;text-align:center;min-width:0}
 .top small{color:#d4c98a;font-size:clamp(10px,1.7vh,13px)}
-.global{width:100%;max-width:100%;font-size:clamp(22px,5vh,38px);font-weight:900;line-height:1;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
-.today{margin-top:4px;font-size:clamp(10px,1.7vh,13px);color:#cfe8d8;line-height:1.5;overflow-wrap:anywhere}
-.today b{color:#ffd700;font-size:inherit;white-space:nowrap}
+
+.global{
+width:100%;
+max-width:100%;
+font-size:clamp(12px,5vh,38px);
+font-weight:900;
+line-height:1.15;
+margin-top:2px;
+font-variant-numeric:tabular-nums;
+white-space:nowrap;
+overflow:hidden;
+text-align:center;
+}
+
+.today{
+margin-top:4px;
+font-size:clamp(10px,1.7vh,13px);
+color:#cfe8d8;
+line-height:1.6;
+overflow-wrap:anywhere;
+}
+
+.today b{
+color:#ffd700;
+font-size:inherit;
+white-space:nowrap;
+display:inline-block;
+max-width:100%;
+font-variant-numeric:tabular-nums;
+}
 
 .dhikrBox{grid-area:dhikr;text-align:center;margin-top:0;min-width:0}
 .dhikrBox .label{font-size:clamp(10px,1.7vh,13px);color:#b8d8c2}
@@ -52,6 +79,7 @@ min-width:0;
 min-height:0;
 width:100%;
 }
+
 .myCount{font-size:14px;color:#b8d8c2}
 .myCount b{color:#fff;font-size:16px}
 
@@ -631,21 +659,47 @@ function readHarvestState(){
   return harvestState;
 }
 
-function fitGlobalNumber(){
+/* ضبط حجم الأرقام تلقائيًا */
 
-  const el=$('globalTotal');
+function fitNumber(el,minSize){
+
   if(!el)return;
-
-  let size=38;
-  el.style.fontSize=size+'px';
 
   const availableWidth=el.clientWidth;
 
-  while(el.scrollWidth>availableWidth && size>12){
-    size--;
+  if(!availableWidth)return;
+
+  const computedSize=parseFloat(getComputedStyle(el).fontSize);
+
+  let size=Number.isFinite(computedSize)
+    ? computedSize
+    : 16;
+
+  const maxSize=size;
+
+  el.style.fontSize=maxSize+'px';
+
+  while(el.scrollWidth>el.clientWidth+1 && size>minSize){
+    size=Math.max(minSize,size-1);
     el.style.fontSize=size+'px';
   }
 
+}
+
+/* ضبط جميع العدادات */
+
+function fitAllNumbers(){
+
+  fitNumber($('globalTotal'),12);
+  fitNumber($('todayTotal'),8);
+  fitNumber($('myTotal'),8);
+
+}
+
+/* التوافق مع الاسم القديم للدالة */
+
+function fitGlobalNumber(){
+  fitAllNumbers();
 }
 
 function render(){
@@ -660,7 +714,30 @@ function render(){
   $('globalTotal').textContent=globalTotal.toLocaleString('ar-EG');
   $('todayTotal').textContent=todayTotal.toLocaleString('ar-EG');
 
-  fitGlobalNumber();
+  fitAllNumbers();
+
+}
+
+/* إعادة ضبط الأرقام عند تغيير حجم الشاشة */
+
+let numberResizeTimer;
+
+window.addEventListener('resize',()=>{
+
+  clearTimeout(numberResizeTimer);
+
+  numberResizeTimer=setTimeout(()=>{
+    fitAllNumbers();
+  },60);
+
+});
+
+if(window.visualViewport){
+
+  window.visualViewport.addEventListener('resize',()=>{
+    fitAllNumbers();
+  });
+
 }
 
 function renderHistory(){
@@ -1492,4 +1569,4 @@ loadGlobal();
 
 </script>
 </body>
-</html>
+  </html>
