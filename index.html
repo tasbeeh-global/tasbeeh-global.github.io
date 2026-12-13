@@ -1185,7 +1185,7 @@ async function runDailySync(){
       ستتم إعادة المحاولة عند فتح الموقع مرة أخرى.
     */
 
-    $('syncMsg').textContent='تعذر الاتصال • تسبيحك محفوظ على جهازك';
+    $('syncMsg').textContent='خطأ: ' + (e && e.message ? e.message : e);
 
   }finally{
 
