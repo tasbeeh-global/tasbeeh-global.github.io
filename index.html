@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -776,15 +777,14 @@ function renderHistory(){
 }
 
 /*
-  GET واحد فقط لقراءة العداد و ETag
+  GET واحد فقط لقراءة العداد
 */
 
-async function readGlobalWithETag(){
+async function readGlobal(){
 
   let response=await fetch(DB+'/global.json',{
     method:'GET',
     headers:{
-      'X-Firebase-ETag':'true',
       'Cache-Control':'no-cache'
     },
     cache:'no-store'
@@ -794,8 +794,6 @@ async function readGlobalWithETag(){
     throw new Error('global_read_failed');
   }
 
-  let etag=response.headers.get('ETag');
-
   let data=await response.json();
 
   if(!data || typeof data!=='object'){
@@ -803,8 +801,7 @@ async function readGlobalWithETag(){
   }
 
   return {
-    data:data,
-    etag:etag
+    data:data
   };
 
 }
@@ -871,7 +868,6 @@ function createBatch(){
 async function applyBatch(batch,result){
 
   let current=result.data;
-  let etag=result.etag;
 
   let oldTotal=Number(current.total)||0;
   let oldToday=Number(current.today)||0;
@@ -917,10 +913,6 @@ async function applyBatch(batch,result){
     'Content-Type':'application/json'
   };
 
-  if(etag){
-    headers['if-match']=etag;
-  }
-
   let response;
 
   try{
@@ -935,10 +927,6 @@ async function applyBatch(batch,result){
 
     throw new Error('ambiguous_write');
 
-  }
-
-  if(response.status===412){
-    throw new Error('etag_conflict');
   }
 
   if(!response.ok){
@@ -1096,7 +1084,7 @@ async function runDailySync(){
       GET واحد فقط.
     */
 
-    let result=await readGlobalWithETag();
+    let result=await readGlobal();
 
     /*
       إذا لم توجد مساهمات معلقة:
@@ -1108,7 +1096,6 @@ async function runDailySync(){
       let newGlobal=Number(data.total)||0;
       if(!data.day || data.day!==today){
         let headers={'Content-Type':'application/json'};
-        if(result.etag) headers['if-match']=result.etag;
         let resp=await fetch(DB+'/global.json',{
           method:'PATCH',
           headers:headers,
