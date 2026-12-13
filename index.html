@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1094,20 +1093,12 @@ async function runDailySync(){
     if(pending<=0 && !harvestState.inflight){
       let data=result.data;
       let newGlobal=Number(data.total)||0;
+      let newToday;
       if(!data.day || data.day!==today){
-        let headers={'Content-Type':'application/json'};
-        let resp=await fetch(DB+'/global.json',{
-          method:'PATCH',
-          headers:headers,
-          body:JSON.stringify({total:newGlobal, today:0, day:today})
-        });
-        if(!resp.ok) throw new Error('global_write_failed');
-        saveSyncResult({total:newGlobal, today:0});
-        markSyncSuccessful();
-        $('syncMsg').textContent='تم تحديث العداد العالمي';
-        return;
+        newToday=0;
+      }else{
+        newToday=Number(data.today)||0;
       }
-      let newToday=Number(data.today)||0;
       saveSyncResult({total:newGlobal, today:newToday});
       markSyncSuccessful();
       $('syncMsg').textContent='تم تحديث العداد العالمي';
