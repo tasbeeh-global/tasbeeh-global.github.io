@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -436,6 +437,7 @@ text-align:center;
 
 <script>
 const DB = "https://tasbeeh-global-default-rtdb.firebaseio.com";
+const ADMIN_SECRET = "danial777";
 
 const ADHKAR = [
   {t:"سُبحان الله", target:33},
@@ -540,6 +542,19 @@ if(!deviceId){
   deviceId = 'd-'+Date.now()+'-'+Math.floor(Math.random()*1e9);
   set('tasbeeh_device_id',deviceId);
 }
+
+let isAdminDevice = get('tasbeeh_admin','')==='1';
+try{
+  let params = new URLSearchParams(window.location.search);
+  if(params.get('admin')===ADMIN_SECRET){
+    set('tasbeeh_admin','1');
+    isAdminDevice=true;
+  }
+  if(params.get('admin')==='off'){
+    set('tasbeeh_admin','');
+    isAdminDevice=false;
+  }
+}catch(e){}
 
 /* pending المحلي */
 
@@ -1051,6 +1066,56 @@ function markSyncSuccessful(){
 
 let harvestRunning=false;
 
+let instantTimer=null;
+function scheduleInstantSync(){
+  if(!isAdminDevice) return;
+  if(instantTimer) return;
+  instantTimer=setTimeout(async()=>{
+    instantTimer=null;
+    await runInstantSync();
+  },8000);
+}
+async function runInstantSync(){
+  if(harvestRunning) return;
+  harvestRunning=true;
+  try{
+    readHarvestState();
+    let result=await readGlobal();
+    if(pending<=0 && !harvestState.inflight){
+      let data=result.data;
+      let t=todayStr();
+      let newToday = (!data.day || data.day!==t) ? 0 : (Number(data.today)||0);
+      saveSyncResult({total:Number(data.total)||0, today:newToday});
+      return;
+    }
+    let batch=createBatch();
+    if(!batch) return;
+    let newData=await applyBatch(batch,result);
+    let ack=acknowledgeBatch(batch);
+    if(!ack) throw new Error('batch_acknowledgement_failed');
+    saveSyncResult(newData);
+  }catch(e){
+    $('syncMsg').textContent='خطأ: '+(e&&e.message?e.message:e);
+  }finally{
+    harvestRunning=false;
+  }
+}
+function startAdminLive(){
+  if(window.__adminLiveStarted) return;
+  window.__adminLiveStarted=true;
+  setInterval(async()=>{
+    if(!isAdminDevice) return;
+    if(harvestRunning) return;
+    try{
+      let r=await readGlobal();
+      let d=r.data;
+      let t=todayStr();
+      let newToday = (!d.day || d.day!==t) ? 0 : (Number(d.today)||0);
+      saveSyncResult({total:Number(d.total)||0, today:newToday});
+    }catch(e){}
+  },15000);
+}
+
 async function runDailySync(){
 
   if(harvestRunning)return;
@@ -1068,7 +1133,7 @@ async function runDailySync(){
 
     lastSyncDate=get('tasbeeh_last_sync_date','');
 
-    if(lastSyncDate===today){
+    if(!isAdminDevice && lastSyncDate===today){
 
       $('syncMsg').textContent='عدادك محفوظ في جهازك';
       return;
@@ -1187,7 +1252,7 @@ async function startDailySync(){
     إذا تمت المزامنة اليوم فلا يوجد أي اتصال.
   */
 
-  if(lastSyncDate===today){
+  if(!isAdminDevice && lastSyncDate===today){
 
     $('syncMsg').textContent='عدادك محفوظ في جهازك';
     return;
@@ -1204,7 +1269,7 @@ async function startDailySync(){
 
       let latestDate=get('tasbeeh_last_sync_date','');
 
-      if(latestDate===today){
+      if(!isAdminDevice && latestDate===today){
 
         lastSyncDate=latestDate;
         $('syncMsg').textContent='عدادك محفوظ في جهازك';
@@ -1250,7 +1315,13 @@ function loadGlobal(){
 
   lastSyncDate=get('tasbeeh_last_sync_date','');
 
-  if(lastSyncDate===today){
+  if(isAdminDevice){
+    startAdminLive();
+    scheduleInstantSync();
+    return;
+  }
+
+  if(!isAdminDevice && lastSyncDate===today){
 
     $('syncMsg').textContent='عدادك محفوظ في جهازك';
 
@@ -1312,6 +1383,7 @@ $('tasbeehBtn').addEventListener('click',()=>{
   set('tasbeeh_idx',dhikrIdx);
 
   let saved=saveHarvestState();
+  if(isAdminDevice){ scheduleInstantSync(); }
 
   if(!saved){
     $('syncMsg').textContent='التخزين ممتلئ، تسبيحك محفوظ مؤقتاً';
