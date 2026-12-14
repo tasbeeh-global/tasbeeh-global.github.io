@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -437,7 +436,6 @@ text-align:center;
 
 <script>
 const DB = "https://tasbeeh-global-default-rtdb.firebaseio.com";
-const ADMIN_SECRET = "danial777";
 
 const ADHKAR = [
   {t:"سُبحان الله", target:33},
@@ -544,17 +542,79 @@ if(!deviceId){
 }
 
 let isAdminDevice = get('tasbeeh_admin','')==='1';
+let adminLoginRequested = false;
+
 try{
   let params = new URLSearchParams(window.location.search);
-  if(params.get('admin')===ADMIN_SECRET){
+
+  if(params.has('admin')){
+
+    if(params.get('admin')==='off'){
+
+      set('tasbeeh_admin','');
+      isAdminDevice=false;
+
+    }else{
+
+      adminLoginRequested=true;
+
+    }
+
+    window.history.replaceState(null,'', window.location.pathname);
+
+  }
+
+}catch(e){}
+
+async function verifyAdminPassword(pass){
+
+  try{
+
+    let res=await fetch(DB + '/adminCheck/' + deviceId + '.json',{
+      method:'PUT',
+      headers:{
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify({
+        pass:pass,
+        ts:Date.now()
+      })
+    });
+
+    return res.ok;
+
+  }catch(e){
+
+    return false;
+
+  }
+
+}
+
+async function requestAdminLogin(){
+
+  let pass=prompt('ادخل كلمة سر المشرف (VIP)');
+
+  if(pass===null){
+    return false;
+  }
+
+  let verified=await verifyAdminPassword(pass);
+
+  if(verified){
+
     set('tasbeeh_admin','1');
     isAdminDevice=true;
+
+    return true;
+
   }
-  if(params.get('admin')==='off'){
-    set('tasbeeh_admin','');
-    isAdminDevice=false;
-  }
-}catch(e){}
+
+  alert('كلمة السر غير صحيحة');
+
+  return false;
+
+}
 
 /* pending المحلي */
 
@@ -1315,6 +1375,27 @@ function loadGlobal(){
 
   lastSyncDate=get('tasbeeh_last_sync_date','');
 
+  if(adminLoginRequested==true && isAdminDevice==false){
+
+    requestAdminLogin().then(ok=>{
+
+      if(ok){
+
+        startAdminLive();
+        scheduleInstantSync();
+
+      }else{
+
+        startDailySync();
+
+      }
+
+    });
+
+    return;
+
+  }
+
   if(isAdminDevice){
     startAdminLive();
     scheduleInstantSync();
@@ -1443,10 +1524,18 @@ $('historyBtn').addEventListener('click',()=>{
 const shareOverlay=$('shareOverlay');
 const shareStatus=$('shareStatus');
 
+/* استخراج الرابط النظيف بدون أي معاملات أو بارامترات */
+
+function getCleanShareUrl(){
+
+  return window.location.origin + window.location.pathname;
+
+}
+
 function currentShareData(){
 
   return{
-    url:window.location.href,
+    url:getCleanShareUrl(),
     title:document.title,
     text:'شارك في التسبيح العالمي عبر موقع سبحة'
   };
@@ -1563,7 +1652,8 @@ $('emailShare').addEventListener('click',()=>{
 
 $('copyShare').addEventListener('click',async()=>{
 
-  const url=currentShareData().url;
+  const data=currentShareData();
+  const url=data.url;
 
   try{
 
