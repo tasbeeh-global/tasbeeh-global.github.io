@@ -364,7 +364,7 @@ text-align:center;
   <div class="top">
     <small>العداد العالمي لكل المسلمين</small>
     <div class="global" id="globalTotal">0</div>
-    <div style="font-size:13px;color:#ccc;text-align:center;">العداد العالمي يُحدَّث مرة واحدة يوميًا</div>
+    <div style="font-size:13px;color:#ccc;text-align:center;">العداد العالمي يُحدَّث كل 500 تسبيحة</div>
     <div class="today">تسبيح اليوم: <b id="todayTotal">0</b> • تسبيحك أنت: <b id="myTotal">0</b></div>
   </div>
 
@@ -935,57 +935,53 @@ function createBatch(){
 }
 
 /*
-  PATCH واحد فقط بعد GET.
-  الكتابة على global فقط.
+  PATCH ذري باستخدام increment.
+  لا تعتمد قيمة total على قراءة GET القديمة.
 */
 
 async function applyBatch(batch,result){
 
   let current=result.data;
 
-  let oldTotal=Number(current.total)||0;
-  let oldToday=Number(current.today)||0;
+  let count=Math.floor(Number(batch.count));
 
-  if(!Number.isFinite(oldTotal) || oldTotal<0){
-    throw new Error('invalid_total');
+  if(!Number.isFinite(count) || count<=0){
+    throw new Error('invalid_batch_count');
   }
 
-  let count=Math.max(1,Math.floor(batch.count));
+  let storedDay=current.day || '';
 
-  let storedDay=current.day || batch.day;
-  let newDay=storedDay;
-  let newToday=oldToday;
+  let patchData;
 
-  if(!current.day){
+  if(storedDay===batch.day){
 
-    newDay=batch.day;
-    newToday=count;
-
-  }else if(storedDay===batch.day){
-
-    newToday=oldToday+count;
-
-  }else if(storedDay<batch.day){
-
-    newDay=batch.day;
-    newToday=count;
+    patchData={
+      total:{
+        ".sv":{
+          increment:count
+        }
+      },
+      today:{
+        ".sv":{
+          increment:count
+        }
+      },
+      day:storedDay
+    };
 
   }else{
 
-    newDay=storedDay;
-    newToday=oldToday;
+    patchData={
+      total:{
+        ".sv":{
+          increment:count
+        }
+      },
+      today:count,
+      day:batch.day
+    };
 
   }
-
-  let newData={
-    total:oldTotal+count,
-    today:newToday,
-    day:newDay
-  };
-
-  let headers={
-    'Content-Type':'application/json'
-  };
 
   let response;
 
@@ -993,8 +989,10 @@ async function applyBatch(batch,result){
 
     response=await fetch(DB+'/global.json',{
       method:'PATCH',
-      headers:headers,
-      body:JSON.stringify(newData)
+      headers:{
+        'Content-Type':'application/json'
+      },
+      body:JSON.stringify(patchData)
     });
 
   }catch(e){
@@ -1007,7 +1005,14 @@ async function applyBatch(batch,result){
     throw new Error('global_write_failed');
   }
 
-  return newData;
+  let oldTotal=Number(current.total)||0;
+  let oldToday=Number(current.today)||0;
+
+  return{
+    total:oldTotal+count,
+    today:storedDay===batch.day ? oldToday+count : count,
+    day:batch.day
+  };
 
 }
 
@@ -1193,14 +1198,14 @@ async function runDailySync(){
 
     lastSyncDate=get('tasbeeh_last_sync_date','');
 
-    if(!isAdminDevice && lastSyncDate===today){
+    readHarvestState();
+
+    if(!isAdminDevice && lastSyncDate===today && pending<500 && !harvestState.inflight){
 
       $('syncMsg').textContent='عدادك محفوظ في جهازك';
       return;
 
     }
-
-    readHarvestState();
 
     $('syncMsg').textContent='جارٍ تحديث العداد العالمي...';
 
@@ -1242,7 +1247,6 @@ async function runDailySync(){
 
     /*
       PATCH واحد فقط.
-      لا يوجد حد أقصى لحجم الدفعة.
     */
 
     let newData=await applyBatch(batch,result);
@@ -1299,6 +1303,133 @@ async function runDailySync(){
 }
 
 /*
+  مزامنة دفعات الـ500.
+  GET أول للقراءة.
+  PATCH واحد ذري.
+  GET أخير لقراءة النتيجة الفعلية.
+*/
+
+async function run500Sync(){
+
+  if(harvestRunning)return;
+
+  readHarvestState();
+
+  if(pending<500 && !harvestState.inflight){
+    return;
+  }
+
+  harvestRunning=true;
+
+  let runAgain=false;
+
+  try{
+
+    readHarvestState();
+
+    if(pending<500 && !harvestState.inflight){
+      return;
+    }
+
+    $('syncMsg').textContent='جارٍ مزامنة 500 تسبيحة...';
+
+    /*
+      GET الأول.
+    */
+
+    let result=await readGlobal();
+
+    /*
+      إعادة قراءة الحالة المحلية قبل إنشاء الدفعة.
+    */
+
+    readHarvestState();
+
+    if(pending<500 && !harvestState.inflight){
+      return;
+    }
+
+    /*
+      إنشاء الدفعة أو استعادة inflight.
+    */
+
+    let restoredInflight=!!harvestState.inflight;
+
+    let batch=createBatch();
+
+    if(!batch){
+      return;
+    }
+
+    if(!restoredInflight && Number(batch.count)<500){
+      throw new Error('batch_below_500');
+    }
+
+    /*
+      PATCH ذري واحد.
+    */
+
+    await applyBatch(batch,result);
+
+    /*
+      تأكيد الدفعة المرسلة فقط.
+      أي تسبيحات أضيفت أثناء الاتصال تبقى معلقة.
+    */
+
+    let acknowledged=acknowledgeBatch(batch);
+
+    if(!acknowledged){
+      throw new Error('batch_acknowledgement_failed');
+    }
+
+    /*
+      GET أخير بعد نجاح PATCH.
+      نعتمد على القيم الحقيقية من Firebase.
+    */
+
+    let finalResult=await readGlobal();
+
+    let finalData=finalResult.data;
+    let today=todayStr();
+
+    let finalToday=(!finalData.day || finalData.day!==today)
+      ? 0
+      : (Number(finalData.today)||0);
+
+    saveSyncResult({
+      total:Number(finalData.total)||0,
+      today:finalToday
+    });
+
+    $('syncMsg').textContent='تمت مزامنة دفعة من 500 تسبيحة بنجاح';
+
+    readHarvestState();
+
+    if(pending>=500){
+      runAgain=true;
+    }
+
+  }catch(e){
+
+    $('syncMsg').textContent='خطأ: '+(e&&e.message?e.message:e);
+
+  }finally{
+
+    harvestRunning=false;
+
+    if(runAgain){
+
+      setTimeout(()=>{
+        run500Sync();
+      },0);
+
+    }
+
+  }
+
+}
+
+/*
   منع تبويبات متعددة من تنفيذ جلسة المزامنة.
 */
 
@@ -1306,10 +1437,36 @@ async function startDailySync(){
 
   let today=todayStr();
 
+  readHarvestState();
+
+  /*
+    السماح بمزامنة دفعة الـ500 حتى لو تمت المزامنة اليومية.
+  */
+
+  if(pending>=500 || (harvestState.inflight && Number(harvestState.inflight.count)>=500)){
+
+    if(navigator.locks && typeof navigator.locks.request==='function'){
+
+      return navigator.locks.request('tasbeeh-harvest',async()=>{
+
+        readHarvestState();
+
+        if(pending>=500 || (harvestState.inflight && Number(harvestState.inflight.count)>=500)){
+          return run500Sync();
+        }
+
+      });
+
+    }
+
+    return run500Sync();
+
+  }
+
   lastSyncDate=get('tasbeeh_last_sync_date','');
 
   /*
-    إذا تمت المزامنة اليوم فلا يوجد أي اتصال.
+    المسار اليومي المعتاد للدفعات الأقل من 500.
   */
 
   if(!isAdminDevice && lastSyncDate===today){
@@ -1324,10 +1481,16 @@ async function startDailySync(){
     return navigator.locks.request('tasbeeh-harvest',async()=>{
 
       /*
-        إعادة فحص التاريخ بعد الحصول على القفل.
+        إعادة فحص الحالة والتاريخ بعد الحصول على القفل.
       */
 
+      readHarvestState();
+
       let latestDate=get('tasbeeh_last_sync_date','');
+
+      if(pending>=500 || (harvestState.inflight && Number(harvestState.inflight.count)>=500)){
+        return run500Sync();
+      }
 
       if(!isAdminDevice && latestDate===today){
 
@@ -1402,6 +1565,22 @@ function loadGlobal(){
     return;
   }
 
+  readHarvestState();
+
+  /*
+    لا يمنع تاريخ المزامنة اليومية تشغيل دفعة الـ500.
+  */
+
+  if(pending>=500 || (harvestState.inflight && Number(harvestState.inflight.count)>=500)){
+
+    $('syncMsg').textContent='توجد دفعة جاهزة للمزامنة...';
+
+    startDailySync();
+
+    return;
+
+  }
+
   if(!isAdminDevice && lastSyncDate===today){
 
     $('syncMsg').textContent='عدادك محفوظ في جهازك';
@@ -1419,7 +1598,7 @@ function loadGlobal(){
 /*
   تسجيل التسبيحة.
   كل شيء محلي فقط.
-  لا يوجد أي اتصال بـ Firebase عند الضغط.
+  لا يوجد أي اتصال بـ Firebase عند الضغط إلا عند بلوغ 500.
 */
 
 $('tasbeehBtn').addEventListener('click',()=>{
@@ -1465,6 +1644,10 @@ $('tasbeehBtn').addEventListener('click',()=>{
 
   let saved=saveHarvestState();
   if(isAdminDevice){ scheduleInstantSync(); }
+
+  if(pending>=500 && harvestRunning==false && isAdminDevice==false){
+    run500Sync();
+  }
 
   if(!saved){
     $('syncMsg').textContent='التخزين ممتلئ، تسبيحك محفوظ مؤقتاً';
